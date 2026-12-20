@@ -53,7 +53,7 @@ async function start(page, baseURL, { rejectSecondPage = false } = {}) {
         'Access-Control-Allow-Methods': 'GET, POST',
       };
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-      if (url.pathname === '/auth/oauth/token' && req.method() === 'POST') {
+      if (url.pathname === '/auth/oauth/token' && !url.search && req.method() === 'POST') {
         exchanges.push(req.postDataJSON());
         return route.fulfill({
           headers,
@@ -247,7 +247,7 @@ test('scope rejection is redacted and retry uses fresh state', async ({ page, ba
   const { callback, exchanges, verifyPrivacy } = await start(page, baseURL);
   const first = await authorize(page, callback);
   await first.respond({ error: 'invalid_scope', error_description: 'UNTRUSTED-DIAGNOSTIC' });
-  await expect(page.locator('#error')).toContainText(/every Read scope/);
+  await expect(page.locator('#error')).toContainText(/listed Read scopes/);
   await expect(page.locator('body')).not.toContainText('UNTRUSTED-DIAGNOSTIC');
   await expect(page.locator('#secret')).toHaveValue('');
   expect(exchanges).toHaveLength(0);

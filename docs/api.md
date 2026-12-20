@@ -4,12 +4,18 @@ FreshExport asks FreshBooks for the selected record types in one business. A lis
 
 ## Setting up access
 
-1. In [FreshBooks Developer](https://my.freshbooks.com/#/developer), create an app for your own use. Give it a recognizable name.
+1. [Create a new app in FreshBooks](https://my.freshbooks.com/#/developer/new) for your own use. Give it a recognizable name.
 2. Paste the exact HTTPS redirect URI from FreshExport, including its trailing slash. FreshBooks describes the redirect and consent steps in its [authentication guide](https://www.freshbooks.com/api/authentication).
-3. Enable the **Read** scopes shown in FreshExport. Leave **Write** scopes off. For all supported records, use the two setup scopes and all the scopes in the table below.
+3. Enable only the **Read** scopes shown in FreshExport. Leave **MCP** and **Write** off. For all supported records, use the two setup scopes and all the scopes in the table below.
 4. Save the app, then enter the client ID and client secret into FreshExport and connect. Choose the correct business if your account has more than one.
 
 If FreshBooks reports that a scope is invalid, unknown or malformed, compare your app's enabled Read scopes with the list shown before connecting. One missing scope can prevent the entire connection. Save the changes and start a new connection. If you already authorized the app with different permissions, [FreshBooks requires a new authorization after revoking the previous grant](https://www.freshbooks.com/api/scopes).
+
+## Can a link select the permissions for me?
+
+FreshBooks [documents selecting scopes in the developer portal](https://www.freshbooks.com/api/how-to-find-the-right-scopes-for-your-app). It publishes no query parameter for preselecting the Create App checkboxes. The [OAuth server’s scope list](https://auth.freshbooks.com/.well-known/oauth-authorization-server) includes `mcp:all:read` for the MCP connector. FreshExport calls the REST API, which uses individual permissions such as [`user:invoices:read`](https://www.freshbooks.com/api/invoices).
+
+When you click **Connect FreshBooks**, FreshExport [sends the selected scopes](../src/oauth.js) in the `scope` query parameter of the authorization URL. The app must already have those permissions enabled. FreshExport then [exchanges the approved code](https://www.freshbooks.com/api/authentication) via POST. Keep the redirect URI free of query parameters and never put a client secret or access token in a URL.
 
 ## Scope and record reference
 

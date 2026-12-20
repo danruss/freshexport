@@ -152,7 +152,7 @@ function setup(move = false) {
       <h2>Create your FreshBooks app</h2>
       <p class="intro">Set up a read-only connection in your FreshBooks account.</p>
       <ol class="instructions">
-        <li><div>Open <a target="_blank" rel="noopener noreferrer" href="https://my.freshbooks.com/#/developer">FreshBooks Developer ${icon('external')}</a> and select <strong>Create App</strong>. Give it a unique name, like <strong>My Studio Export</strong>.</div></li>
+        <li><div>Open <a target="_blank" rel="noopener noreferrer" href="https://my.freshbooks.com/#/developer/new">Create App in FreshBooks ${icon('external')}</a>. Give your app a unique name, like <strong>My Studio Export</strong>.</div></li>
         <li><div>Paste this into the <strong>Redirect URI</strong> field.
           <div class="copybox">
             <textarea rows="1" aria-label="Redirect URI" id="uri" readonly spellcheck="false">${html(redirectUri)}</textarea>
@@ -160,9 +160,9 @@ function setup(move = false) {
           </div>
           <small id="copy-hint" role="status"></small>
         </div></li>
-        <li><div>Under <strong>Scopes</strong>, enable <strong>every Read scope</strong> and leave Write unchecked. Save the app.
-          <details id="scopes"><summary>View required scopes ${icon('down')}</summary>
-            <p>For all ${all.length} record types, enable these ${SCOPES.length} permissions. You can limit access in the next step if you only need a few.</p>
+        <li><div>Under <strong>Scopes</strong>, select <strong>only the listed Read scopes</strong>. Leave MCP and Write off, then save.
+          <details id="scopes"><summary>View ${SCOPES.length} required scopes ${icon('down')}</summary>
+            <p>These cover all ${all.length} record types. FreshBooks selects profile by default. For a smaller export, choose <strong>Limit read access</strong> in the next step to see a shorter list before saving your app.</p>
             <ul class="scope-list">${scopeList(all)}</ul>
           </details>
         </div></li>
@@ -350,7 +350,7 @@ function authorize() {
     `<div class="inside waiting"><div class="spinner"></div>
       <h2 id="auth-title" role="status">Approve access on FreshBooks</h2>
       <p class="intro" id="auth-note">Sign in and approve the request in the new tab. Keep this page open to finish connecting.</p>
-      <div class="note">If you see a scope error, enable every Read scope in your developer app, save it, and start a new connection.</div>
+      <div class="note">If you see a scope error, check the listed Read scopes in your FreshBooks app, save it, and start a new connection.</div>
     </div>
     <div class="actions"><button class="back" id="cancel">${icon('back')} Cancel connection</button></div>`,
   );

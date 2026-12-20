@@ -90,10 +90,16 @@ test('the static deployment enforces isolation and links to both Freshbos projec
     'git clone https://github.com/danruss/freshexport.git\ncd freshexport\ndocker compose up --build',
   );
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('link', { name: /Create App in FreshBooks/ })).toHaveAttribute(
+    'href',
+    'https://my.freshbooks.com/#/developer/new',
+  );
   await page.locator('#scopes summary').click();
   await expect(page.locator('#scopes li')).toHaveCount(16);
   expect(
-    (await page.locator('#scopes li').allTextContents()).every((t) => t.trim().endsWith(':read')),
+    (await page.locator('#scopes li').allTextContents()).every((t) =>
+      /^user:[a-z_]+:read$/.test(t.trim()),
+    ),
   ).toBeTruthy();
   await page.locator('[data-modal=privacy]').first().click();
   await expect(page.getByRole('dialog')).toContainText('Cloudflare');

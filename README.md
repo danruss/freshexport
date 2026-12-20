@@ -52,9 +52,9 @@ This uses Node's built-in HTTPS server. You can also run `node scripts/local.mjs
 
 ## Export your records
 
-1. In [FreshBooks Developer](https://my.freshbooks.com/#/developer), create a **new app** with a unique name. Use a dedicated app for exports. Reusing credentials from another integration can interfere with its authorization.
+1. [Create a new app in FreshBooks](https://my.freshbooks.com/#/developer/new) with a unique name. If sign-in takes you to [FreshBooks Developer](https://my.freshbooks.com/#/developer), choose **Create App**. Use a dedicated app for exports. Reusing credentials from another integration can interfere with its authorization.
 2. Copy the redirect URI from the first screen. For the hosted site it is `https://freshexport.escvt.com/callback/`. Include the last slash.
-3. For all export options, enable **every Read scope**, leave Write off and save. For a smaller export, you can enable only the listed scopes for your selection. See [all 16 scopes and supported record types](docs/api.md).
+3. Enable only the [16 Read scopes for a full export](docs/api.md#scope-and-record-reference), leave **MCP** and **Write** off, and save. For clients and invoices alone, select just `user:profile:read`, `user:account:read`, `user:clients:read` and `user:invoices:read`. FreshBooks selects the profile scope by default.
 4. Enter the Client ID and Client Secret in FreshExport. Expand **Limit read access** if you want to request fewer permissions. For example, choose **Clients & invoices only** when preparing an accounting import.
 5. Click **Connect FreshBooks** and approve the request on FreshBooks in the new tab. Leave the original tab open. Enter your FreshBooks password only on FreshBooks.
 6. Select a business, choose a format and check the record types. Click **Prepare files**. Review any warnings and download the file or ZIP. You can also download individual files.

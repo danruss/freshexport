@@ -189,7 +189,7 @@ export function createOAuthSession({
         typeof result.scope === 'string' ? result.scope.split(/[\s,]+/).filter(Boolean) : [];
       if (!granted.length || !granted.every((scope) => /^user:[a-z0-9_]+:read$/.test(scope))) {
         throw failure(
-          'FreshBooks granted more than Read access. Disable all Write scopes and reconnect.',
+          'FreshBooks returned unsupported permissions. Enable only the listed Read scopes, leave MCP and Write off, and reconnect.',
           403,
         );
       }
@@ -228,7 +228,7 @@ export function createOAuthSession({
       if (params.has('error')) {
         if (params.get('error') === 'invalid_scope') {
           throw failure(
-            'FreshBooks rejected the scopes. Enable every Read scope, save your app and reconnect.',
+            'FreshBooks rejected the scopes. Enable the listed Read scopes, save your app, and reconnect.',
           );
         }
         throw failure(
