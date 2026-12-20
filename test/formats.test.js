@@ -131,6 +131,10 @@ test('CSV guards formula-like headers and fields while retaining signed decimal 
     '＠foo',
     ' ＋foo',
     '\u200b=1',
+    '\ufe66 1+1',
+    '\u2060=1',
+    '\u200e@x',
+    '\u00ad+1',
   ];
   const result = buildExport(
     {
@@ -400,4 +404,11 @@ test('QuickBooks detects partial payments from status fields and keeps rounded t
   const [row] = read(content(result, 'qbo-invoices-001.csv'));
   assert.equal(row['Item amount'], '0.30');
   assert.equal(row['Item rate'], '');
+});
+
+test('an empty source key keeps its own CSV column', () => {
+  const result = buildExport({ clients: [{ id: 1, '': { id: 9 } }] }, 'csv');
+  const [header, row] = result.files[0].content.replace('\uFEFF', '').trim().split('\r\n');
+  assert.equal(header, 'id,.id');
+  assert.equal(row, '1,9');
 });

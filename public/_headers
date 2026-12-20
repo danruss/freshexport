@@ -8,6 +8,6 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cache-Control: no-store, no-transform
   X-DNS-Prefetch-Control: off
-  Strict-Transport-Security: max-age=31536000
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
 /callback/*
   X-Robots-Tag: noindex, nofollow

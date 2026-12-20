@@ -108,14 +108,14 @@ function errorMessage(text, target = $('#error')) {
 
 function scopeList(ids) {
   return scopesFor(ids)
-    .map((s) => `<li><code>${s}</code></li>`)
+    .map((s) => `<li><code>${html(s)}</code></li>`)
     .join('');
 }
 function recordChoices(name, list, values, fixed = []) {
   return RESOURCES.filter((r) => list.includes(r.id))
     .map(
       ({ id, label }) => `
-    <label class="tick"><input type="checkbox" name="${name}" value="${id}" ${values.includes(id) ? 'checked' : ''} ${fixed.includes(id) ? 'disabled' : ''}>${label}</label>`,
+    <label class="tick"><input type="checkbox" name="${html(name)}" value="${html(id)}" ${values.includes(id) ? 'checked' : ''} ${fixed.includes(id) ? 'disabled' : ''}>${html(label)}</label>`,
     )
     .join('');
 }
@@ -293,7 +293,13 @@ function authorize() {
       operation = undefined;
       configure();
     } catch (error) {
-      if (!controller.signal.aborted) fail(error.message);
+      // Only messages written by this app: FreshBooks statuses or the business list.
+      if (!controller.signal.aborted)
+        fail(
+          Number.isInteger(error?.status) || error?.resourceId
+            ? error.message
+            : 'Could not finish connecting to FreshBooks. Please reconnect.',
+        );
     }
   }
   pending = cleanup;
@@ -354,9 +360,9 @@ function configure(message = '') {
         .map(
           ([id, [name, subtitle, ico]]) => `
         <label class="format">
-          <input type="radio" name="format" value="${id}" ${format === id ? 'checked' : ''} ${!allowMapping && ['xero', 'qbo'].includes(id) ? 'disabled' : ''}>
-          <span class="format-icon ${id}">${id === 'xero' ? 'xero' : id === 'qbo' ? 'qb' : icon(ico)}</span>
-          <strong>${name}</strong><small>${subtitle}</small>
+          <input type="radio" name="format" value="${html(id)}" ${format === id ? 'checked' : ''} ${!allowMapping && ['xero', 'qbo'].includes(id) ? 'disabled' : ''}>
+          <span class="format-icon ${html(id)}">${id === 'xero' ? 'xero' : id === 'qbo' ? 'qb' : icon(ico)}</span>
+          <strong>${html(name)}</strong><small>${html(subtitle)}</small>
         </label>`,
         )
         .join('')}
@@ -396,7 +402,7 @@ function configure(message = '') {
     if (!allowMapping) note += ' Allow access to clients to use the Xero and QuickBooks formats.';
     set(
       $('#format-note'),
-      `<p>${note}</p>` +
+      `<p>${html(note)}</p>` +
         (format === 'xero'
           ? `<label class="date-select">Date format <select class="field" id="date-format"><option ${dateFormat === 'MM/DD/YYYY' ? 'selected' : ''}>MM/DD/YYYY</option><option ${dateFormat === 'DD/MM/YYYY' ? 'selected' : ''}>DD/MM/YYYY</option></select></label>`
           : ''),
@@ -451,8 +457,8 @@ async function prepare(ids) {
   step(
     3,
     `<div class="inside waiting">
-    <h2>Preparing your files</h2><p class="intro">${html(business.name)} · ${preset[format][0]}</p>
-    <progress max="${ids.length + 1}" value="0" aria-label="Export progress"></progress>
+    <h2>Preparing your files</h2><p class="intro">${html(business.name)} · ${html(preset[format][0])}</p>
+    <progress max="${Number(ids.length) + 1}" value="0" aria-label="Export progress"></progress>
     <p id="progress" role="status">${demo ? 'Loading sample records…' : 'Reading records directly from FreshBooks…'}</p>
     <button class="back" id="cancel">Cancel export</button></div>`,
   );
@@ -522,7 +528,7 @@ function showFiles({ name, blob, total, files, warnings, business }) {
     <p class="intro">${html(business.name)} · ${count(total)} ${total === 1 ? 'record' : 'records'} · ${files.length} ${files.length === 1 ? 'file' : 'files'}</p>
     ${warnings.length ? `<div class="note"><strong>Before you import</strong>${warnings.map((w) => `<p>${html(w)}</p>`).join('')}</div>` : ''}
     <div class="download-info">${icon('file')} <span>${html(name)}</span><small>${humanSize(blob.size)}</small></div>
-    <a id="download" class="button" download="${html(name)}">${icon('download')} Download ${extension}</a>
+    <a id="download" class="button" download="${html(name)}">${icon('download')} Download ${html(extension)}</a>
     ${files.length > 1 ? `<details><summary>Download individual files ${icon('down')}</summary><ul class="file-list">${files.map((f, i) => `<li><a data-file="${i}" download="${html(f.name)}">${html(f.name)} ${icon('download')}</a></li>`).join('')}</ul></details>` : ''}
     <p class="fine">${icon('lock')}<span>Files are unencrypted. Keep downloads in a secure location. Clearing your session won’t delete downloaded files.</span></p>
     </div>
