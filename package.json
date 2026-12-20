@@ -1,0 +1,27 @@
+{
+  "name": "freshexport",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Export FreshBooks records directly in your browser.",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev --local",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "npm run build && playwright test",
+    "verify": "npm test && npm run test:e2e",
+    "deploy": "npm run build && wrangler deploy",
+    "verify:live": "npm run build && node scripts/verify-live.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@playwright/test": "1.66.1",
+    "prettier": "3.10.3",
+    "wrangler": "4.176.0"
+  }
+}

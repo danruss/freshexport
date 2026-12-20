@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f6f9fe" />
+    <title>FreshExport · Export your FreshBooks data</title>
+    <meta
+      name="description"
+      content="Export your FreshBooks clients, invoices, expenses and more to CSV, JSON, Xero or QuickBooks Online files. Free to use. Runs in your browser."
+    />
+    <link rel="canonical" href="https://freshexport.escvt.com/" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#wizard">Skip to export</a>
+    <header class="top">
+      <nav class="wrap">
+        <a class="brand" href="/" aria-label="FreshExport home"
+          ><img src="/mark.svg" width="37" height="37" alt="" />FreshExport</a
+        >
+        <div class="nav-links">
+          <button type="button" class="text-btn help" data-modal="help">How it works</button>
+          <a
+            class="nav-github"
+            href="https://github.com/danruss/freshexport"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View FreshExport on GitHub"
+            ><i data-icon="github"></i><span>GitHub</span></a
+          >
+          <a
+            class="coffee"
+            href="mailto:info@escalantecloud.com?subject=I%27d%20like%20to%20buy%20you%20a%20coffee%20for%20FreshExport"
+            aria-label="Buy me a coffee by email"
+            ><i data-icon="coffee"></i><span>Buy me a coffee</span></a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="hero" aria-labelledby="headline">
+        <div class="hero-copy">
+          <h1 id="headline">Export your <em>FreshBooks</em> data</h1>
+          <p>
+            Download your clients, invoices, expenses, and more as CSV, JSON, or files for Xero and
+            QuickBooks Online.
+          </p>
+        </div>
+        <img src="/files.svg" width="396" height="226" alt="" fetchpriority="high" />
+      </section>
+      <div class="desk">
+        <section id="wizard" class="panel" aria-label="Export assistant" tabindex="-1">
+          <ol class="steps" aria-label="Export steps">
+            <li aria-current="step"><span>1</span>Create app</li>
+            <li><span>2</span>Connect</li>
+            <li><span>3</span>Export data</li>
+          </ol>
+          <div id="view">
+            <noscript
+              ><p class="inside">
+                Turn on JavaScript to run FreshExport in this browser. You can also
+                <a href="https://github.com/danruss/freshexport">inspect the code</a>.
+              </p></noscript
+            >
+          </div>
+        </section>
+        <aside class="sidebar" aria-label="Help and privacy">
+          <section class="privacy">
+            <div class="spot mint"><i data-icon="shield"></i></div>
+            <h2>Your data stays private</h2>
+            <p>
+              Your browser talks directly to FreshBooks and creates the files on your device. We
+              never receive your client secret, tokens, or accounting records.
+            </p>
+            <button type="button" class="link" data-modal="privacy">
+              How we protect your data <i data-icon="arrow"></i>
+            </button>
+          </section>
+          <section id="try" class="sample">
+            <div class="spot lavender"><i data-icon="flask"></i></div>
+            <h2>Try a sample export</h2>
+            <p>See the formats and download example files without connecting an account.</p>
+            <button type="button" class="link" id="try-sample">
+              Use sample data <i data-icon="arrow"></i>
+            </button>
+          </section>
+          <section id="session" class="sample" hidden></section>
+        </aside>
+      </div>
+      <section class="community" aria-label="More resources">
+        <div>
+          <h2><i data-icon="box"></i>Self-host your books</h2>
+          <p>
+            Explore Freshbos, an open-source accounting app. Run it locally with Docker and access
+            it privately over Tailscale.
+          </p>
+          <div class="resource-links">
+            <a
+              href="https://github.com/danruss/freshbos-docker"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Freshbos for Docker <i data-icon="out"></i
+            ></a>
+            <a href="https://github.com/wesbos/freshbos" target="_blank" rel="noopener noreferrer"
+              >Original Freshbos <i data-icon="out"></i
+            ></a>
+          </div>
+        </div>
+        <div>
+          <h2><i data-icon="chat"></i>Work with us</h2>
+          <p>
+            Need help running local AI, using AI in regulated industries, or setting up Tailscale?
+            Reach out to Escalante Cloud.
+          </p>
+          <a href="mailto:info@escalantecloud.com?subject=Consulting%20inquiry%20from%20FreshExport"
+            >info@escalantecloud.com <i data-icon="arrow"></i
+          ></a>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <p>
+        Built by
+        <a href="https://www.escalantecloud.com/" target="_blank" rel="noopener noreferrer"
+          >Escalante Cloud</a
+        >. Independent of FreshBooks, Xero, and Intuit.
+      </p>
+      <div>
+        <button class="text-btn" data-modal="privacy">Privacy</button
+        ><a href="https://github.com/danruss/freshexport" target="_blank" rel="noopener noreferrer"
+          >Source code</a
+        >
+      </div>
+    </footer>
+    <dialog id="details" aria-labelledby="dialog-title">
+      <div class="modal-head">
+        <h2 id="dialog-title"></h2>
+        <form method="dialog">
+          <button aria-label="Close" class="icon-button"><i data-icon="close"></i></button>
+        </form>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <template id="privacy">
+      <h3>What runs on your device</h3>
+      <p>
+        FreshExport is a static website. Your browser sends your client secret to FreshBooks to
+        exchange a one-time code. It reads the records you select directly from FreshBooks, then
+        prepares your download in memory. We have no backend, database, analytics scripts, or access
+        to your records.
+      </p>
+      <h3>What Cloudflare handles</h3>
+      <p>
+        Cloudflare serves the site and handles normal web requests including your IP address. After
+        you approve access, the return URL may include a short-lived authorization code and a random
+        state value. The return page removes them from the address bar and sends them to your
+        original tab. The code alone cannot retrieve your data.
+      </p>
+      <h3>When you finish</h3>
+      <p>
+        Use <strong>Clear session</strong> or close the tab to discard the connection. FreshExport
+        does not save credentials in cookies, local storage, or a database. Your browser or password
+        manager can have its own history and autofill settings. Use a trusted device and decline any
+        prompt to save credentials.
+      </p>
+      <p>
+        Downloaded files are unencrypted and can include notes, private links, and personal details.
+        Store them securely. To revoke the authorization, disconnect the app in
+        <a href="https://my.freshbooks.com/#/integrations" target="_blank" rel="noopener noreferrer"
+          >FreshBooks Integrations</a
+        >.
+      </p>
+      <a href="https://github.com/danruss/freshexport" target="_blank" rel="noopener noreferrer"
+        >Inspect the source on GitHub ↗</a
+      >
+    </template>
+    <template id="help">
+      <h3>1. Register an app in FreshBooks</h3>
+      <p>
+        Sign in as a business owner or an authorized user and open the
+        <a href="https://my.freshbooks.com/#/developer" target="_blank" rel="noopener noreferrer"
+          >developer page</a
+        >. Register a dedicated app with a unique name and the exact redirect URI shown here,
+        including the final slash. Avoid reusing an app that connects another service.
+      </p>
+      <h3>2. Connect in a new tab</h3>
+      <p>
+        Paste your Client ID and Client Secret here, then approve read access on FreshBooks. Keep
+        this tab open. Enter your FreshBooks password only on FreshBooks.
+      </p>
+      <p>
+        <strong>“The requested scope is invalid”?</strong> Edit your app in FreshBooks, enable every
+        Read scope, leave Write off, and save. Start a new connection here. If your account lacks a
+        scope, limit the record types on the Connect step.
+      </p>
+      <h3>3. Choose your files</h3>
+      <p>
+        Select one business and the records you want. CSV works in spreadsheets. JSON keeps nested
+        records. Xero and QuickBooks Online (US) include customer and invoice templates, import
+        guidance, and a copy of the selected data. Review the files and reconcile totals before
+        importing.
+      </p>
+      <p>
+        Only records returned by the supported list APIs are included. Attachments, PDF copies,
+        deleted records, bank feeds, and a full accounting backup are outside this export. Large
+        exports use your device’s memory. If needed, export fewer record types at once.
+      </p>
+      <a href="https://www.freshbooks.com/api/start" target="_blank" rel="noopener noreferrer"
+        >FreshBooks developer guide ↗</a
+      >
+    </template>
+  </body>
+</html>
