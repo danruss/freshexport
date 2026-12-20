@@ -8,6 +8,7 @@
     "node": ">=22.15"
   },
   "scripts": {
+    "social-card": "node scripts/social-card.mjs",
     "start": "node scripts/local.mjs",
     "build": "node scripts/build.mjs",
     "dev": "npm run build && wrangler dev --local",

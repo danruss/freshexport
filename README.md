@@ -110,6 +110,10 @@ FRESH_TEST_HTTPS=1 npm run test:e2e
 
 The first command runs unit tests. The second runs them plus the browser suite against an isolated local Wrangler instance. The third exercises the same suite over local HTTPS with a temporary certificate and requires OpenSSL. OAuth, rate limiting, token rotation, account selection, pagination, denied requests, file contents and clearing the session use synthetic data. Sample downloads are checked byte for byte. The suite also covers mobile layouts and automated accessibility checks. No account keys are required. To use Playwright’s Chromium instead of Chrome, run `npx playwright install chromium` and then `PW_CHANNEL=chromium npm run verify`.
 
+### Link previews
+
+The [1200 × 630 sharing image](public/share-v1.png) and the Open Graph and X card tags in [the home page](public/index.html) work without JavaScript. To refresh the image, run `npm run social-card` with Chrome installed. The script renders the artwork offline from this repository. For a new version, change the filename in the generator, the asset list, and the social tags so platforms can fetch the new image.
+
 ## Deploy on Cloudflare
 
 The [Wrangler configuration](wrangler.jsonc) serves only [static assets](https://developers.cloudflare.com/workers/static-assets/). It targets the exact [proxied zone route](https://developers.cloudflare.com/workers/configuration/routing/routes/) `freshexport.escvt.com/*`, which takes precedence over the existing wildcard route for that zone. A different host needs its own proxied DNS record and route. Do not deploy any secrets. Disable analytics injection and URL query logging on any other proxy you use.

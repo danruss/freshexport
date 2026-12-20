@@ -8,6 +8,7 @@ export const assets = new Map([
     'return.js',
     'files.svg',
     'mark.svg',
+    'share-v1.png',
     'fonts/dm-sans.woff2',
     'fonts/manrope.woff2',
     'fonts/dm-sans-license.txt',
