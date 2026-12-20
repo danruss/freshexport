@@ -57,7 +57,12 @@ async function start(page, baseURL, { rejectSecondPage = false } = {}) {
         exchanges.push(req.postDataJSON());
         return route.fulfill({
           headers,
-          json: { access_token: token, refresh_token: 'mock-refresh-value', expires_in: 3600 },
+          json: {
+            access_token: token,
+            refresh_token: 'mock-refresh-value',
+            expires_in: 3600,
+            scope: 'user:profile:read user:account:read user:clients:read',
+          },
         });
       }
       if (req.method() === 'GET' && req.headers().authorization === 'Bearer ' + token) {

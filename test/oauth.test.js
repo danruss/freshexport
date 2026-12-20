@@ -16,6 +16,7 @@ const token = {
   refresh_token: 'example.refresh',
   token_type: 'Bearer',
   expires_in: 3600,
+  scope: 'user:profile:read user:invoices:read',
 };
 const json = (body, status = 200, headers) => Response.json(body, { status, headers });
 const callbackFor = (session, query = 'code=temporary') =>
@@ -225,6 +226,11 @@ test('invalid token responses and write permissions end the connection', async (
     { access_token: 'bad\r\nvalue' },
     { ...token, token_type: 'unknown' },
     { ...token, scope: 'user:invoices:read user:clients:write' },
+    { ...token, scope: 'admin:all:legacy' },
+    { ...token, scope: 'user:profile:read admin:all' },
+    { ...token, scope: 'user:billable_items:writeonly' },
+    { ...token, scope: ['user:profile:read'] },
+    { ...token, scope: ' , ' },
   ]) {
     const { session, calls, connect } = fixture([json(payload)]);
     await assert.rejects(connect());
@@ -307,7 +313,8 @@ test('failed refresh invalidates the local session and redacts the error', async
   await connect();
   await assert.rejects(
     session.request(me),
-    (err) => err.status === 400 && !err.message.includes('UNSAFE'),
+    // The session is gone, so callers see expired access and return to the connection step.
+    (err) => err.status === 401 && !err.message.includes('UNSAFE'),
   );
   await assert.rejects(session.request(me), { status: 401 });
   assert.equal(calls.length, 3);
@@ -335,4 +342,53 @@ test('clear cancels in-flight exchanges and prevents late completion from restor
   await assert.rejects(session.request(me), { status: 401 });
   await assert.rejects(connect(), /used/);
   assert.equal(calls.length, 1);
+});
+
+test('granted scopes are allowlisted by shape, and a missing scope field is tolerated', async () => {
+  for (const scope of [
+    undefined,
+    'user:profile:read',
+    'user:profile:read,user:bills:read\tuser:clients:read',
+  ]) {
+    const { session, connect } = fixture([json({ ...token, scope }), json({ ok: true })]);
+    await connect();
+    assert.deepEqual(await session.request(me), { ok: true });
+  }
+});
+
+test('cancelling one caller during a shared refresh keeps the session and the rotated token', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  const { session, calls, connect } = fixture([
+    json(token),
+    async () => {
+      await held;
+      return json({ ...token, access_token: 'second', refresh_token: 'next' });
+    },
+    json({ ok: 1 }),
+    json({ ok: 2 }),
+  ]);
+  await connect();
+  t.mock.timers.tick(3600_000);
+  const controller = new AbortController();
+  const cancelled = session.request(me, { signal: controller.signal });
+  const other = session.request(me);
+  await new Promise((resolve) => setImmediate(resolve));
+  controller.abort();
+  release();
+  await assert.rejects(cancelled, { name: 'AbortError' });
+  assert.deepEqual(await other, { ok: 1 });
+  assert.deepEqual(await session.request(me), { ok: 2 });
+  assert.equal(calls.filter((call) => call.method === 'POST').length, 2);
+  assert.equal(calls.at(-1).headers.Authorization, 'Bearer second');
+});
+
+test('a refresh that grants wider access ends the session as expired access', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const { session, connect } = fixture([json(token), json({ ...token, scope: 'admin:all' })]);
+  await connect();
+  t.mock.timers.tick(3600_000);
+  await assert.rejects(session.request(me), { status: 401 });
+  await assert.rejects(session.request(me), { status: 401 });
 });

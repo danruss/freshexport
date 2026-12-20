@@ -7,6 +7,18 @@ const base = new URL(process.argv[2] ?? 'https://freshexport.escvt.com/');
 assert.equal(base.protocol, 'https:');
 assert.equal(base.href, base.origin + '/');
 process.chdir(fileURLToPath(new URL('../dist/', import.meta.url)));
+// Every header in _headers must be served exactly as written in this checkout.
+const rules = new Map();
+let section;
+for (const line of (await readFile('_headers', 'utf8')).split('\n')) {
+  if (!line.trim()) continue;
+  if (!/^\s/.test(line)) rules.set(line.trim(), (section = []));
+  else {
+    const at = line.indexOf(':');
+    section.push([line.slice(0, at).trim().toLowerCase(), line.slice(at + 1).trim()]);
+  }
+}
+assert(rules.get('/*')?.length >= 10 && rules.get('/callback/*')?.length, 'Unreadable _headers');
 async function check(path, expected, status = 200) {
   const response = await fetch(new URL(path, base), {
     method: 'GET',
@@ -16,6 +28,13 @@ async function check(path, expected, status = 200) {
     headers: { 'cache-control': 'no-cache' },
   });
   assert.equal(response.status, status, path);
+  const expectedHeaders = [
+    ...rules.get('/*'),
+    ...(path === '/callback/' ? rules.get('/callback/*') : []),
+  ];
+  for (const [name, value] of expectedHeaders) {
+    assert.equal(response.headers.get(name), value, name + ' on ' + path);
+  }
   const csp = response.headers.get('content-security-policy') || '';
   assert.match(csp, /connect-src https:\/\/api\.freshbooks\.com;/, path);
   assert.match(csp, /script-src 'self';/, path);

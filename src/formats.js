@@ -19,7 +19,12 @@ const customer = (c) => str(c.organization) || fullName(c) || str(c.email);
 const clientID = (c) => str(c.id ?? c.userid ?? c.customerid ?? c.clientid);
 
 function guardedField(s) {
-  return /^[\s\x00-\x1f\u200b]*[=+\-@＝＋－＠]|^[\t\r\n]/u.test(s) && !/^-\d+(?:\.\d+)?$/.test(s);
+  // Test the NFKC form so small, superscript and full-width signs count, and skip
+  // invisible format characters such as word joiners and direction marks.
+  return (
+    /^[\s\x00-\x1f\p{Cf}]*[=+\-@]|^[\t\r\n]/u.test(s.normalize('NFKC')) &&
+    !/^-\d+(?:\.\d+)?$/.test(s)
+  );
 }
 
 function identity(value) {
@@ -48,14 +53,14 @@ function makeCSV(warnings) {
 
 // Escape dots and backslashes in source keys to prevent a literal "amount.code" from
 // overwriting amount: {code: ...}. Arrays retain their JSON representation.
-function flatten(value, output, path = '') {
+function flatten(value, output, path) {
   if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length) {
     for (const [k, v] of Object.entries(value)) {
       const part = k.replace(/[.\\]/g, '\\$&');
-      flatten(v, output, path ? path + '.' + part : part);
+      flatten(v, output, path === undefined ? part : path + '.' + part);
     }
   } else {
-    output.set(path, value && typeof value === 'object' ? JSON.stringify(value) : value);
+    output.set(path ?? '', value && typeof value === 'object' ? JSON.stringify(value) : value);
   }
 }
 

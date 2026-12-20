@@ -40,10 +40,24 @@ test('the static deployment enforces isolation and links to both Freshbos projec
 }) => {
   const { response, check } = await visit(page, baseURL);
   const headers = response.headers();
-  expect(headers['content-security-policy']).toContain('connect-src https://api.freshbooks.com;');
-  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
-  expect(headers['referrer-policy']).toBe('no-referrer');
-  expect(headers['cache-control']).toContain('no-store');
+  // Hard-coded on purpose: weakening public/_headers must also mean editing this test.
+  const isolation = {
+    'content-security-policy':
+      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.freshbooks.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; worker-src 'none'",
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+    'x-frame-options': 'DENY',
+    'cross-origin-opener-policy': 'same-origin-allow-popups',
+    'cross-origin-resource-policy': 'same-origin',
+    'cache-control': 'no-store, no-transform',
+    'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  };
+  for (const path of ['/', '/callback/', '/unknown-freshexport-path', '/src/app.js']) {
+    const served = path === '/' ? headers : (await page.request.get(path)).headers();
+    for (const [name, value] of Object.entries(isolation)) {
+      expect(served[name], name + ' on ' + path).toBe(value);
+    }
+  }
   for (const link of ['danruss/freshbos-docker', 'wesbos/freshbos', 'danruss/freshexport']) {
     await expect(page.locator('a[href="https://github.com/' + link + '"]').first()).toBeVisible();
   }
