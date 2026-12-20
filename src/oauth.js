@@ -182,11 +182,17 @@ export function createOAuthSession({
     ) {
       throw failure('FreshBooks did not return a usable access token. Please reconnect.', 401);
     }
-    if (result.scope && /:write\b/i.test(String(result.scope))) {
-      throw failure(
-        'This app granted Write permission. Disable all Write scopes and reconnect.',
-        403,
-      );
+    // Allowlist the granted scopes by shape. FreshBooks may grant the app's whole
+    // enabled set, so this does not require a subset of the requested scopes.
+    if (result.scope !== undefined && result.scope !== null && result.scope !== '') {
+      const granted =
+        typeof result.scope === 'string' ? result.scope.split(/[\s,]+/).filter(Boolean) : [];
+      if (!granted.length || !granted.every((scope) => /^user:[a-z0-9_]+:read$/.test(scope))) {
+        throw failure(
+          'FreshBooks granted more than Read access. Disable all Write scopes and reconnect.',
+          403,
+        );
+      }
     }
     const duration = Number(result.expires_in) * 1000;
     tokens = {
@@ -238,16 +244,18 @@ export function createOAuthSession({
     }
   }
 
-  function refresh(snapshot, signal) {
+  function refresh(snapshot) {
     if (!snapshot.refresh) throw failure('FreshBooks access expired. Please reconnect.', 401);
     if (tokens !== snapshot) return;
-    // A FreshBooks refresh token can only be exchanged once. Share its result.
-    refreshing ??= exchange(
-      { grant_type: 'refresh_token', refresh_token: snapshot.refresh },
-      signal,
-    )
+    // A FreshBooks refresh token can only be exchanged once. Share its result, and never
+    // tie it to one caller's signal: cancelling an export must not strand the rotated
+    // token or end the session for other callers. clear() and the timeout still stop it.
+    refreshing ??= exchange({ grant_type: 'refresh_token', refresh_token: snapshot.refresh })
       .catch((error) => {
         clear();
+        // The session is gone whatever the cause. Report it as expired access so
+        // callers return to the connection step instead of retrying a dead session.
+        if (error instanceof FreshBooksError) error.status = 401;
         throw error;
       })
       .finally(() => {
@@ -260,7 +268,10 @@ export function createOAuthSession({
     const url = apiUrl(path);
     if (!tokens) throw failure('Connect to FreshBooks first.', 401);
     checkSignal(signal);
-    if (tokens.refresh && Date.now() >= tokens.refreshAt) await refresh(tokens, signal);
+    if (tokens.refresh && Date.now() >= tokens.refreshAt) {
+      await refresh(tokens);
+      checkSignal(signal);
+    }
     const read = () => {
       checkSignal(lifetime.signal);
       return send(
@@ -277,7 +288,8 @@ export function createOAuthSession({
       return await read();
     } catch (error) {
       if (error.status !== 401 || !snapshot?.refresh) throw error;
-      await refresh(snapshot, signal);
+      await refresh(snapshot);
+      checkSignal(signal);
       return read();
     }
   }

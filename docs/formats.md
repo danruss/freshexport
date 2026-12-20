@@ -6,7 +6,7 @@ Use **JSON** for a copy of the selected FreshBooks API records, including nested
 
 Each resource gets its own UTF-8 CSV file. Nested fields use dotted headings such as `amount.amount` and `amount.code`. A backslash escapes literal dots and backslashes in field names. For documents with line items, join the separate `-lines.csv` table using `parent_id` or `parent_row`, the one-based position in the parent table excluding the header. Other arrays use JSON within their cells. Empty fields can represent missing, null or empty values.
 
-Import columns as text in your spreadsheet to preserve leading zeros, date order and long identifiers. FreshExport prefixes formula-like cells with an apostrophe, including international phone numbers that start with a plus sign. Standard negative decimal amounts stay numeric. Check spreadsheet settings before opening outside data. [OWASP explains why formula handling varies by spreadsheet and can change after saving.](https://community.owasp.org/attacks/CSV_Injection)
+Import columns as text in your spreadsheet to preserve leading zeros, date order and long identifiers. FreshExport prefixes formula-like cells with an apostrophe, including international phone numbers that start with a plus sign. Standard negative decimal amounts stay numeric. The guard covers the start of each cell. Import with a comma as the delimiter instead of double-clicking the file: a spreadsheet set to split on semicolons can break a quoted cell apart and treat a later piece as a formula. Check spreadsheet settings before opening outside data. [OWASP explains why formula handling varies by spreadsheet and can change after saving.](https://community.owasp.org/attacks/CSV_Injection)
 
 ## Accounting import files
 

@@ -26,6 +26,8 @@ const art = {
     '<path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.2c-3.26.7-3.94-1.37-3.94-1.37-.54-1.35-1.31-1.71-1.31-1.71-1.07-.73.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.04 1.79 2.74 1.27 3.41.97.1-.75.41-1.27.75-1.56-2.6-.29-5.33-1.3-5.33-5.75 0-1.27.46-2.31 1.21-3.13-.12-.3-.52-1.48.12-3.08 0 0 .99-.32 3.2 1.19a11.2 11.2 0 0 1 5.86 0c2.22-1.51 3.21-1.19 3.21-1.19.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.21 3.13c0 4.46-2.74 5.45-5.34 5.75.42.37.79 1.08.79 2.18v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>',
 };
 export function icon(name) {
+  // Own, known names only: never interpolate inherited properties or "undefined".
+  if (!Object.hasOwn(art, name)) return '';
   return (
     '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     art[name] +

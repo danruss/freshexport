@@ -74,7 +74,7 @@ npm run deploy
 npm run verify:live
 ```
 
-The final command compares the hosted files with the local build and checks response headers, including on the callback. For a different deployment run `npm run verify:live -- https://your-host.example/`. The build copies only public assets, selected browser modules and the locally served DM Sans and Manrope variable fonts with their license files. All tools and fonts are pinned in the npm lockfile.
+The final command compares the hosted files with the local build and checks that every header in `public/_headers` is served exactly as written, including on the callback. For a different deployment run `npm run verify:live -- https://your-host.example/`. The build copies only the public files listed in `scripts/build.mjs` and stops if `public/` contains anything else. It adds selected browser modules and the locally served DM Sans and Manrope variable fonts with their license files. All tools and fonts are pinned in the npm lockfile.
 
 ## Related projects and help
 
