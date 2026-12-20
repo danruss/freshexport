@@ -1,8 +1,54 @@
 # FreshExport
 
+[Run FreshExport locally](#run-freshexport-locally) · [Export your records](#export-your-records) · [Formats](#choose-a-format) · [Privacy](#privacy-and-trust) · [Troubleshooting](#troubleshooting) · [Development](#local-development)
+
 [Open FreshExport](https://freshexport.escvt.com/) to download FreshBooks records directly in your browser. The site walks you through creating your own FreshBooks developer app, connecting it with read-only permissions, selecting one business, and preparing your files.
 
 Choose **Use sample data** to try every format without signing in. The sample contains 36 fictional records across 17 record types, including invoices, estimates, clients, time entries, expenses and bills.
+
+## Run FreshExport locally
+
+**Not comfortable running this export online?** You can serve the app and receive the sign-in callback on your own computer. The local version includes the same browser code, fonts, and sample records. Real exports still require a connection to FreshBooks. You don't need a Cloudflare account.
+
+### Start with Docker
+
+Install Git and start Docker with Compose v2. Run these commands in a terminal.
+
+```sh
+git clone https://github.com/danruss/freshexport.git
+cd freshexport
+docker compose up --build
+```
+
+Leave the terminal open. Docker builds the image on first use and publishes HTTPS only on `127.0.0.1:8788`. It uses no data volumes. If you use the [Freshbos Apple Silicon helper](https://github.com/danruss/freshbos-docker#apple-silicon-mac), replace the last command with `docker --context colima-freshbos compose up --build`.
+
+### Start without Docker
+
+If you have Node.js 22.15+ and OpenSSL 3 or later, use these commands instead.
+
+```sh
+git clone https://github.com/danruss/freshexport.git
+cd freshexport
+npm start
+```
+
+This uses Node's built-in HTTPS server. You can also run `node scripts/local.mjs` directly. Neither command requires a package install.
+
+### Connect and export
+
+1. Visit [https://127.0.0.1:8788/](https://127.0.0.1:8788/) on the computer running FreshExport. Prefer **Use sample data** for a first test.
+2. [FreshBooks requires an HTTPS callback](https://www.freshbooks.com/api/authentication). The local server generates a temporary self-signed certificate and prints its SHA-256 fingerprint at startup. Your browser may warn that it cannot confirm the issuer. Check the certificate details against the terminal. Only proceed for this loopback address if the fingerprints match. If you cannot verify the certificate, stop and use a trusted local certificate instead.
+3. Follow [Export your records](#export-your-records) in the **local tab**. Register the exact local redirect URI in your dedicated FreshBooks developer app, including the final slash.
+
+   ```text
+   https://127.0.0.1:8788/callback/
+   ```
+
+4. When finished, save your downloads securely, click **Clear session**, then press **Ctrl+C** in the terminal. You can remove the stopped container with `docker compose down` from this folder.
+
+**Returning later?** From the `freshexport` folder, run `git pull --ff-only` to update, then run your chosen start command. A new temporary certificate is generated each time the server starts. The local server does not log URLs, store exports or change your computer’s trust settings.
+
+**Already have a trusted local certificate?** For the Node option, set `FRESH_CERT` and `FRESH_KEY` to the paths of your PEM certificate and private key outside this repository. The certificate must cover the IP address `127.0.0.1`. If the port is in use, set `FRESH_PORT` to a free port for Node, then use the exact redirect URI displayed by the local page.
 
 ## Export your records
 
@@ -29,8 +75,8 @@ See [field mappings, limits and vendor instructions](docs/formats.md) and [API c
 
 ## Privacy and trust
 
-- **No export server.** Cloudflare serves static HTML, JavaScript, CSS, fonts and illustrations. The browser exchanges the authorization code directly with FreshBooks and calls its API over HTTPS. The site's host does not receive your client secret, access or refresh tokens, accounting records or generated files.
-- **Sign-in redirect.** As with other hosted pages, Cloudflare handles web requests and network metadata. The callback URL can include a short-lived one-use authorization code and a random state value. The [callback](public/return.js) strips the query from the address bar and passes the response to the original tab over a same-origin [BroadcastChannel](https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API). The original tab checks the exact return URI, the random state and a ten-minute limit before exchanging the code. A code alone is insufficient to make API calls.
+- **No export server.** On the hosted version, Cloudflare serves static HTML, JavaScript, CSS, fonts and illustrations. The browser exchanges the authorization code directly with FreshBooks and calls its API over HTTPS. The site's host does not receive your client secret, access or refresh tokens, accounting records or generated files.
+- **Sign-in redirect.** The hosted site uses Cloudflare for web requests. The local version receives the callback on your own computer. The callback URL can include a short-lived one-use authorization code and a random state value. The [callback](public/return.js) strips the query from the address bar and passes the response to the original tab over a same-origin [BroadcastChannel](https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API). The original tab checks the exact return URI, the random state and a ten-minute limit before exchanging the code. A code alone is insufficient to make API calls.
 - **Temporary session.** The app keeps credentials and data in memory. There are no analytics scripts, third-party assets, app cookies, browser databases or persistent token caches. Session clearing discards the local connection and releases download URLs. It does not revoke provider access or delete files you already saved.
 - **Browser protections.** [Response headers](public/_headers) block framing and external scripts and restrict [scripted connections](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src) to the FreshBooks API. The JSON and ZIP downloads are unencrypted. Use a trusted browser and device. Browser extensions, password managers, history, logs, synced folders and downloaded files are outside FreshExport’s control.
 - **Verify the code.** Review [OAuth and API access](src/oauth.js), [record collection](src/freshbooks.js), [conversion](src/formats.js) and [archive generation](src/archive.js). Like any hosted app, the delivered code depends on the hosting account. You can run your own copy on an HTTPS origin you trust.
@@ -54,14 +100,15 @@ npm ci
 npm run dev
 ```
 
-The app compiles to static files in `dist/`. Local HTTP supports the sample flow and mocked sign-in. FreshBooks requires a public HTTPS redirect for real connections. For your own HTTPS deployment, update the canonical URL, public links and route configuration. The UI derives its redirect URI from the current origin.
+The app compiles to static files in `dist/`. This HTTP preview supports sample data and mocked sign-in. For real connections, use the [local HTTPS server](#run-freshexport-locally). For your own HTTPS deployment, update the canonical URL, public links and route configuration. The UI derives its redirect URI from the current origin.
 
 ```sh
 npm test
 npm run verify
+FRESH_TEST_HTTPS=1 npm run test:e2e
 ```
 
-The first command runs unit tests. The second runs them plus the browser suite against an isolated local Wrangler instance. OAuth, rate limiting, token rotation, account selection, pagination, denied requests, file contents and clearing the session use synthetic data. Sample downloads are checked byte for byte. The suite also covers mobile layouts and automated accessibility checks. No account keys are required. To use Playwright’s Chromium instead of Chrome, run `npx playwright install chromium` and then `PW_CHANNEL=chromium npm run verify`.
+The first command runs unit tests. The second runs them plus the browser suite against an isolated local Wrangler instance. The third exercises the same suite over local HTTPS with a temporary certificate and requires OpenSSL. OAuth, rate limiting, token rotation, account selection, pagination, denied requests, file contents and clearing the session use synthetic data. Sample downloads are checked byte for byte. The suite also covers mobile layouts and automated accessibility checks. No account keys are required. To use Playwright’s Chromium instead of Chrome, run `npx playwright install chromium` and then `PW_CHANNEL=chromium npm run verify`.
 
 ## Deploy on Cloudflare
 
@@ -74,7 +121,7 @@ npm run deploy
 npm run verify:live
 ```
 
-The final command compares the hosted files with the local build and checks that every header in `public/_headers` is served exactly as written, including on the callback. For a different deployment run `npm run verify:live -- https://your-host.example/`. The build copies only the public files listed in `scripts/build.mjs` and stops if `public/` contains anything else. It adds selected browser modules and the locally served DM Sans and Manrope variable fonts with their license files. All tools and fonts are pinned in the npm lockfile.
+The final command compares the hosted files with the local build and checks that every header in `public/_headers` is served exactly as written, including on the callback. For a different deployment run `npm run verify:live -- https://your-host.example/`. The build checks the contents of `public/` against [the shared asset list](scripts/assets.mjs) and `_headers`. Missing or unlisted files stop publication. The [bundled fonts](public/fonts/) are the Latin variable-weight files from Fontsource DM Sans 5.3.1 and Manrope 5.3.2. The test and deployment tools are pinned in the npm lockfile.
 
 ## Related projects and help
 

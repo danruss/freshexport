@@ -80,6 +80,16 @@ test('the static deployment enforces isolation and links to both Freshbos projec
   await page.locator('#copy').click();
   await expect(page.locator('#copy')).toContainText('Copied');
   expect(await page.evaluate(() => window.copied)).toBe(baseURL + '/callback/');
+  await expect(page.locator('#local-question')).toContainText('local copy');
+  await page.locator('[data-modal=local]').click();
+  const setup = page.getByRole('dialog');
+  await expect(setup).toContainText('npm start');
+  await expect(setup.locator('a[href="https://127.0.0.1:8788/"]')).toBeVisible();
+  await page.locator('#copy-local').click();
+  expect(await page.evaluate(() => window.copied)).toBe(
+    'git clone https://github.com/danruss/freshexport.git\ncd freshexport\ndocker compose up --build',
+  );
+  await page.keyboard.press('Escape');
   await page.locator('#scopes summary').click();
   await expect(page.locator('#scopes li')).toHaveCount(16);
   expect(
@@ -182,7 +192,8 @@ test('key screens meet automated WCAG A and AA checks', async ({ page, baseURL }
   const { check } = await visit(page, baseURL);
   for (const selector of [
     null,
-    '.privacy [data-modal]',
+    '.privacy [data-modal=privacy]',
+    '.privacy [data-modal=local]',
     '#continue',
     '#try-sample',
     '[name=format][value=xero]',

@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 const port = Number(process.env.FRESH_PORT || 49184);
-const baseURL = 'http://127.0.0.1:' + port;
+const localTLS = process.env.FRESH_TEST_HTTPS === '1';
+const baseURL = (localTLS ? 'https' : 'http') + '://127.0.0.1:' + port;
 export default defineConfig({
   testDir: './e2e',
   timeout: 30000,
@@ -9,6 +10,7 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL,
+    ignoreHTTPSErrors: localTLS,
     ...(process.env.PW_CHANNEL === 'chromium'
       ? {}
       : { channel: process.env.PW_CHANNEL || 'chrome' }),
@@ -16,10 +18,13 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   webServer: {
-    command: 'wrangler dev --local --port ' + port + ' --inspector-port ' + (port + 150),
+    command: localTLS
+      ? 'node scripts/local.mjs'
+      : 'wrangler dev --local --port ' + port + ' --inspector-port ' + (port + 150),
     url: baseURL,
+    ignoreHTTPSErrors: localTLS,
     timeout: 30000,
     reuseExistingServer: false,
-    env: { WRANGLER_SEND_METRICS: 'false' },
+    env: { WRANGLER_SEND_METRICS: 'false', FRESH_PORT: String(port) },
   },
 });

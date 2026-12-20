@@ -1445,3 +1445,62 @@ legend {
     flex-basis: 100%;
   }
 }
+
+.local-prompt {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #c6e6de;
+}
+.local-prompt p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sidebar .local-prompt .link {
+  margin-top: 5px;
+}
+dialog:has(.local-intro) {
+  width: min(616px, 100% - 32px);
+  max-height: 90dvh;
+  padding-block: 22px;
+  line-height: 1.5;
+}
+dialog:has(.local-intro) h3 {
+  margin-top: 16px;
+}
+.local-intro {
+  margin-top: 12px;
+}
+.command-box {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #f6f8fc;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.command-box pre {
+  font:
+    13.5px/1.7 'SFMono-Regular',
+    Consolas,
+    'Liberation Mono',
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.command-box code {
+  font: inherit;
+}
+.command-box button {
+  margin-left: auto;
+}
+#dialog-body {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 510px) {
+  .command-box pre {
+    font-size: 12.5px;
+    word-break: break-all;
+  }
+}

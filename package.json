@@ -8,6 +8,7 @@
     "node": ">=22.15"
   },
   "scripts": {
+    "start": "node scripts/local.mjs",
     "build": "node scripts/build.mjs",
     "dev": "npm run build && wrangler dev --local",
     "test": "node --test test/*.test.js",
@@ -18,8 +19,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@fontsource-variable/dm-sans": "5.3.1",
-    "@fontsource-variable/manrope": "5.3.2",
     "@playwright/test": "1.66.1",
     "prettier": "3.10.3",
     "wrangler": "4.176.0"

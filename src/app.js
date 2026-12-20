@@ -44,10 +44,35 @@ let disposeDownload;
 let lastStep;
 
 for (const holder of $$('[data-icon]')) holder.outerHTML = icon(holder.dataset.icon);
+if (['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)) {
+  $('#local-question').textContent = 'You’re running a local copy of FreshExport.';
+  $('[data-modal="local"] span').textContent = 'Local setup guide';
+}
+
+async function copySetup(event) {
+  const button = event.currentTarget;
+  const block = $('#local-commands');
+  try {
+    await navigator.clipboard.writeText(block.textContent);
+    button.textContent = 'Copied';
+    setTimeout(() => {
+      button.textContent = 'Copy commands';
+    }, 2000);
+  } catch {
+    if (!block.isConnected) return;
+    window.getSelection()?.selectAllChildren(block);
+    button.textContent = 'Selected · copy on your device';
+  }
+}
+
 function showModal(id) {
-  $('#dialog-title').textContent =
-    id === 'privacy' ? 'How your data stays private' : 'How FreshExport works';
+  $('#dialog-title').textContent = {
+    privacy: 'How your data stays private',
+    help: 'How FreshExport works',
+    local: 'Run FreshExport locally',
+  }[id];
   $('#dialog-body').replaceChildren($('#' + id).content.cloneNode(true));
+  if (id === 'local') on('#copy-local', copySetup);
   $('#details').showModal();
 }
 document.addEventListener('click', (event) => {

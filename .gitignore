@@ -13,3 +13,5 @@ coverage/
 freshexport-*
 reference.json
 review.csv
+*.key
+*.pem

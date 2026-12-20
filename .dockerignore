@@ -1,0 +1,11 @@
+**
+!public/
+!public/**
+!src/
+!src/**
+!scripts/
+!scripts/assets.mjs
+!scripts/local.mjs
+**/*.pem
+**/*.key
+**/.env*

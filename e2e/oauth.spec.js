@@ -20,7 +20,7 @@ test.use({ serviceWorkers: 'block' });
 async function start(page, baseURL, { rejectSecondPage = false } = {}) {
   const context = page.context();
   const origin = new URL(baseURL || 'http://127.0.0.1:49184').origin;
-  expect(origin).toMatch(/^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/);
+  expect(origin).toMatch(/^https?:\/\/(?:localhost|127\.0\.0\.1):\d+$/);
   const callback = origin + '/callback/';
   const local = [];
   const exchanges = [];
