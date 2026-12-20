@@ -81,6 +81,6 @@ The final command compares the hosted files with the local build and checks resp
 - [Freshbos for Docker and Tailscale](https://github.com/danruss/freshbos-docker) runs the accounting app locally with private tailnet access.
 - [Original Freshbos](https://github.com/wesbos/freshbos) is the upstream project. It has its own direct FreshBooks importer.
 
-For help with **local AI**, **AI in regulated industries** or **Tailscale**, [contact Escalante Cloud](mailto:info@escalantecloud.com?subject=FreshExport%20consulting). If the tool helped, [buy me a coffee by email](mailto:info@escalantecloud.com?subject=I%27d%20like%20to%20buy%20you%20a%20coffee%20for%20FreshExport).
+For help with **local AI**, **AI in regulated industries** or **Tailscale**, [contact Escalante Cloud](mailto:info@escalantecloud.com?subject=FreshExport%20consulting).
 
 FreshExport is independent of FreshBooks, Xero and Intuit.

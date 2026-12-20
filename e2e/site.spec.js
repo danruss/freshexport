@@ -47,7 +47,11 @@ test('the static deployment enforces isolation and links to both Freshbos projec
   for (const link of ['danruss/freshbos-docker', 'wesbos/freshbos', 'danruss/freshexport']) {
     await expect(page.locator('a[href="https://github.com/' + link + '"]').first()).toBeVisible();
   }
-  await expect(page.locator('a.coffee')).toHaveAttribute('href', /^mailto:info@escalantecloud.com/);
+  await expect(page.locator('header a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute(
+    'href',
+    'mailto:info@escalantecloud.com?subject=Consulting%20inquiry%20from%20FreshExport',
+  );
   await expect(page.locator('#uri')).toHaveValue(baseURL + '/callback/');
   // Intercept the clipboard API so this test never changes the host clipboard.
   await page.evaluate(() =>
